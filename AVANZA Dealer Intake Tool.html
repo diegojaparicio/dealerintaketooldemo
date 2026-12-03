@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVANZA Dealer Intake Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working tool for a moto salesperson on a phone — fast, plain, confident.
+   IDEA: the dealer's pocket loan desk: quote, capture, sign, track, in one thumb-driven flow.
+   PICTURE: the live bi-monthly payment, large, on the quote screen; the status card on each request.
+   COLOUR and TYPE: AVANZA green on a cool off-white, ink near-black, red only for the paper pagaré; Space Grotesk + Inter.
+   LAYOUT: single column, max 440px, sticky footer action; centred on desktop. */
+:root{color-scheme:light;--bg:#F4F6F3;--card:#fff;--line:#E2E6E1;--ink:#15201B;--mute:#5B6862;--soft:#4A5751;--g:#0F6B55;--gs:#E3F1EC;--gd:#0A4E3E;--am:#7A4A00;--ams:#FFF1D6;--rd:#A8322A;--rds:#FBE9E7;--bl:#1F4F8F;--bls:#E7EEF8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#DDE3DF}
+body{font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}
+.app{max-width:440px;min-height:100vh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--line)}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:16px 18px 12px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:2}
+.row{display:flex;align-items:center;gap:12px}
+.h{font:600 19px/1.2 "Space Grotesk",sans-serif;margin:0}
+.sub{font-size:13px;color:var(--mute)}
+.back{width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.prog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.prog i{height:4px;border-radius:2px;background:#DDE3DF}.prog i.on{background:var(--g)}
+.body{flex:1;padding:16px 18px 24px;display:flex;flex-direction:column;gap:14px}
+.foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 18px 18px;display:flex;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+input,select{height:50px;border:1px solid #CBD3CE;border-radius:10px;padding:0 14px;font:16px Inter,sans-serif;color:var(--ink);background:#fff;width:100%}
+input:focus,select:focus,button:focus-visible,.btn:focus-visible{outline:3px solid #7FD9BE;outline-offset:1px}
+.btn{height:52px;border:0;border-radius:12px;background:var(--g);color:#fff;font:600 16px Inter,sans-serif;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid #CBD3CE;flex:none}
+.btn.red{background:var(--rd)}
+.btn[disabled]{background:#B9C2BC;cursor:not-allowed}
+.chips{display:flex;gap:6px}.chips button{flex:1;height:46px;border:1px solid #CBD3CE;border-radius:10px;background:#fff;font:600 15px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap;display:inline-block}
+.t-g{background:var(--gs);color:var(--gd)}.t-a{background:var(--ams);color:var(--am)}.t-r{background:var(--rds);color:var(--rd)}.t-b{background:var(--bls);color:var(--bl)}.t-n{background:#EEF1EE;color:#3F4B45}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--soft)}.kv b{color:var(--ink);font-weight:600;text-align:right}
+.big{font:700 46px/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.dark{background:var(--ink);color:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.dark .kv{color:#B8C4BE}.dark .kv b{color:#fff}
+.doc{display:flex;gap:12px;align-items:flex-start}
+.th{width:54px;height:54px;border-radius:9px;background:#E8ECE9;display:grid;place-items:center;flex:none}
+.bar{height:6px;border-radius:3px;background:#E8ECE9;overflow:hidden}.bar i{display:block;height:100%;background:var(--bl);width:0;animation:load 1.2s linear forwards}
+@keyframes load{to{width:100%}}
+.it{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #EEF1EE;font-size:14px}.it:last-child{border-bottom:0}
+.ck{width:22px;height:22px;border-radius:6px;flex:none;display:grid;place-items:center}
+.pad{width:100%;height:150px;border:1.5px dashed #B9C2BC;border-radius:12px;background:#FAFBFA;touch-action:none;display:block;cursor:crosshair}
+.tl{display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 0}.tl .d{width:12px;height:12px;border-radius:50%;flex:none}.tl .tm{margin-left:auto;color:var(--mute);font-size:12px}
+.req{display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.req:hover{border-color:var(--g)}
+.wa{background:#DCF3E7;border-radius:12px 12px 12px 2px;padding:10px 12px;font-size:14px}
+.note{font-size:12px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90vw}
+.fileb{position:relative;overflow:hidden}.fileb input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}
+@media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="body"><p>Cargando la Dealer Intake Tool…</p></div></div>
+<script>
+{
+const MOTOS=[['Honda CB125F 2026',2450],['Haojue DK150 2026',1950],['Suzuki GN125 2026',2150],['Yamaha YBR125 2026',2380],['Honda Wave 110 2026',1450]];
+const PLANS=[[1,.454],[2,.552],[3,.658],[4,.730]];
+const PLAZOS=[12,18,24,36,48];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const $0=n=>'$'+Math.round(n).toLocaleString('en-US');
+const cuota=(P,tme,meses)=>{const n=meses*2,i=Math.pow(1+tme,1/24)-1;return P*i/(1-Math.pow(1+i,-n))};
+const now=()=>new Date().toLocaleTimeString('es-SV',{hour:'2-digit',minute:'2-digit',hour12:false});
+const DOCS=[['dui1','DUI · frente'],['dui2','DUI · reverso'],['dom','Comprobante de domicilio'],['ing','Comprobante de ingresos']];
+const S={view:'login',user:'carlos.mejia@motoexpress.sv',q:{moto:0,prima:450,plazo:24},docs:{},client:{name:'',dui:'',tel:'',income:'',addr:''},sig:false,cur:null,
+apps:[
+ {id:'AV-0411',name:'José Antonio Martínez',moto:'Haojue DK150 2026',amt:1650,plan:3,meses:36,status:'completo',log:[['Solicitud enviada','09:12'],['Aprobada por el motor','10:40'],['Contrato firmado','10:52'],['Pagaré escaneado recibido','15:05']]},
+ {id:'AV-0405',name:'Karla Beatriz Romero',moto:'Suzuki GN125 2026',amt:1820,plan:3,meses:24,status:'pagare',log:[['Solicitud enviada','08:30'],['Aprobada con prima mayor','11:02'],['Contrato firmado','11:20']]},
+ {id:'AV-0402',name:'Rosa Elena Portillo',moto:'Honda Wave 110 2026',amt:1200,plan:0,meses:24,status:'rechazada',log:[['Solicitud enviada','09:58'],['No cumple un requisito mínimo','10:31']]}
+]};
+const app=document.getElementById('app');
+let toastT;
+function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2600)}
+const backBtn=to=>`<button class="back" data-act="go" data-arg="${to}" aria-label="Volver"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15201B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>`;
+const prog=k=>`<div class="prog">${[1,2,3,4].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div>`;
+const head=(title,sub,to,step)=>`<header class="top"><div class="row">${to?backBtn(to):''}<div><h1 class="h">${esc(title)}</h1><div class="sub">${esc(sub)}</div></div></div>${step?prog(step):''}</header>`;
+const statusTag=s=>({analisis:'<span class="tag t-b">En análisis</span>',aprobada:'<span class="tag t-g">Aprobada · firmar contrato</span>',pagare:'<span class="tag t-r">Falta pagaré</span>',completo:'<span class="tag t-g">Expediente completo</span>',rechazada:'<span class="tag t-n">No aprobada</span>'}[s]);
+function quote(){const m=MOTOS[S.q.moto],fin=Math.max(0,m[1]-S.q.prima);return{m,fin,pct:S.q.prima/m[1],c:PLANS.map(([n,t])=>[n,t,cuota(fin,t,S.q.plazo)])}}
+
+const V={
+login:()=>`<div class="body" style="padding-top:56px">
+<div class="row"><div style="width:42px;height:42px;border-radius:11px;background:var(--g);color:#fff;font:700 21px 'Space Grotesk',sans-serif;display:grid;place-items:center">A</div><div><div style="font:700 19px 'Space Grotesk',sans-serif">AVANZA</div><div class="sub">Dealer Intake Tool</div></div></div>
+<h1 style="font:600 30px/1.12 'Space Grotesk',sans-serif;margin:34px 0 0">Hola. Ingresa con tu usuario de vendedor.</h1>
+<p style="margin:0;color:var(--soft)">Cada vendedor tiene su propio acceso. Todo lo que haces queda registrado a tu nombre.</p>
+<form id="login" style="display:flex;flex-direction:column;gap:14px;margin-top:8px">
+<label class="f">Correo o usuario<input id="u" autocomplete="username" value="${esc(S.user)}"></label>
+<label class="f">Contraseña<input id="p" type="password" autocomplete="current-password" value="demo1234"></label>
+<button class="btn" type="submit" style="flex:none">Entrar</button>
+</form>
+<p class="note" style="text-align:center;margin-top:auto">Prototipo: cualquier usuario y contraseña entran. Dealer: Moto Express · San Miguel.</p></div>`,
+
+home:()=>`<header class="top"><div class="row"><div style="width:38px;height:38px;border-radius:10px;background:var(--g);color:#fff;font:700 19px 'Space Grotesk',sans-serif;display:grid;place-items:center">A</div><div><h1 class="h">Hola, Carlos</h1><div class="sub">Moto Express · San Miguel</div></div><button class="back" style="margin-left:auto" data-act="logout" aria-label="Cerrar sesión"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15201B" stroke-width="2" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button></div></header>
+<div class="body">
+<button class="btn" style="flex:none;height:60px;font-size:17px" data-act="newq"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva cotización</button>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div class="card" style="padding:10px"><div class="note">Este mes</div><b style="font:700 22px 'Space Grotesk'">${S.apps.length+11}</b></div>
+<div class="card" style="padding:10px"><div class="note">Aprobadas</div><b style="font:700 22px 'Space Grotesk'">${S.apps.filter(a=>a.status!=='rechazada'&&a.status!=='analisis').length+8}</b></div>
+<div class="card" style="padding:10px"><div class="note">Falta pagaré</div><b style="font:700 22px 'Space Grotesk';color:var(--rd)">${S.apps.filter(a=>a.status==='pagare').length}</b></div>
+</div>
+<h2 style="font:600 16px 'Space Grotesk',sans-serif;margin:6px 0 0">Mis solicitudes</h2>
+${S.apps.map(a=>`<button class="req" data-act="open" data-arg="${a.id}"><div class="row" style="justify-content:space-between;width:100%"><b>${esc(a.name)}</b><span class="note">${a.id}</span></div><span style="font-size:13px;color:var(--soft)">${esc(a.moto)} · ${$0(a.amt)}</span>${statusTag(a.status)}</button>`).join('')}
+</div>`,
+
+quote:()=>{const q=quote(),est=q.c[1][2];return `${head('Nueva cotización','Paso 1 de 4 · Carlos Mejía','home',1)}
+<div class="body">
+<label class="f">Moto<select id="moto">${MOTOS.map((m,i)=>`<option value="${i}" ${i==S.q.moto?'selected':''}>${esc(m[0])} · ${$0(m[1])}</option>`).join('')}</select></label>
+<label class="f">Prima (US$)<div class="row"><input id="prima" style="flex:1;width:auto" type="number" inputmode="decimal" min="0" step="10" value="${S.q.prima}"><span style="font-size:14px;color:var(--mute);white-space:nowrap;flex:none">${Math.round(q.pct*100)}% del precio</span></div></label>
+<div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Plazo en meses<div class="chips">${PLAZOS.map(p=>`<button data-act="plazo" data-arg="${p}" class="${p==S.q.plazo?'on':''}" aria-pressed="${p==S.q.plazo}">${p}</button>`).join('')}</div><span class="note" style="font-weight:400">${S.q.plazo*2} cuotas quincenales</span></div>
+<section class="dark" aria-live="polite">
+<span style="font-size:13px;color:#B8C4BE">Cuota quincenal estimada · Plan 2</span>
+<span class="big" id="cuota">${$(est)}</span>
+<span style="font-size:13px;color:#B8C4BE">El plan final lo asigna el motor de decisión</span>
+<div style="height:1px;background:#33423B;margin:8px 0"></div>
+<div class="kv"><span>A financiar</span><b>${$0(q.fin)}</b></div>
+<div class="kv"><span>Recargos por mora</span><b style="color:#7FD9BE">Ninguno</b></div>
+</section>
+${q.fin<1000?'<div class="card" style="background:var(--ams);border-color:#F0D49A;color:var(--am);font-size:14px">El monto mínimo a financiar es $1,000. Baja la prima o elige otra moto.</div>':''}
+<details class="card"><summary style="cursor:pointer;font-weight:600;font-size:14px">Cuota según el plan que asigne el motor</summary>
+<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${q.c.map(([n,t,c])=>`<div class="kv"><span>Plan ${n} · TME ${(t*100).toFixed(1)}%</span><b>${$(c)}</b></div>`).join('')}</div></details>
+<p class="note" style="margin:0">Cálculo ilustrativo con cuota quincenal nivelada.</p>
+</div>
+<div class="foot"><button class="btn ghost" data-act="share">Compartir</button><button class="btn" data-act="start" ${q.fin<1000?'disabled':''}>Iniciar solicitud</button></div>`},
+
+docs:()=>{const all=DOCS.every(([k])=>S.docs[k]===2);return `${head('Documentos del cliente','Paso 2 de 4 · toma la foto, el agente la lee','quote',2)}
+<div class="body">
+<div class="card" style="background:var(--gs);border-color:#BFE3D5;color:var(--gd);font-size:14px">Toma cada foto con el celular. El OCR lee el documento y llena los datos; tú solo confirmas.</div>
+${DOCS.map(([k,t])=>{const st=S.docs[k]||0;return `<div class="card doc"><div class="th"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5B6862" stroke-width="1.8" aria-hidden="true">${k.startsWith('dui')?'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/>':k==='dom'?'<path d="M4 11l8-6 8 6v8H4z"/>':'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>'}</svg></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="row" style="justify-content:space-between"><b style="font-size:15px">${t}</b>${st===2?`<span class="tag t-g">Leído ${k==='dom'?95:k==='ing'?97:98}%</span>`:st===1?'<span class="tag t-b">Leyendo…</span>':''}</div>
+${st===0?`<button class="btn ghost" style="height:44px;flex:none;align-self:flex-start" data-act="snap" data-arg="${k}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15201B" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto</button>`:st===1?'<div class="bar"><i></i></div>':`<span style="font-size:13px;color:var(--soft)">${k==='dui1'?'María José Hernández López · DUI 04812763-5':k==='dui2'?'Domicilio en DUI: San Miguel':k==='dom'?'Recibo de luz oct 2026 · Col. Ciudad Pacífica, San Miguel':'Planilla · Distribuidora La Unión · neto $640.00'}</span>`}
+</div></div>`}).join('')}
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+<b style="font-size:15px">Datos del cliente · confirma o corrige</b>
+<label class="f">Nombre<input id="c-name" value="${esc(S.client.name)}" placeholder="Se llena al leer el DUI"></label>
+<label class="f">DUI<input id="c-dui" value="${esc(S.client.dui)}" placeholder="Se llena al leer el DUI"></label>
+<label class="f">WhatsApp del cliente<input id="c-tel" type="tel" value="${esc(S.client.tel)}" placeholder="7000-0000"></label>
+<label class="f">Ingreso neto mensual<input id="c-inc" value="${esc(S.client.income)}" placeholder="Se llena al leer la planilla"></label>
+</section>
+</div>
+<div class="foot"><button class="btn" data-act="todocsign" ${all&&S.client.tel?'':'disabled'}>${all?(S.client.tel?'Continuar a firma':'Falta el WhatsApp'):'Faltan '+DOCS.filter(([k])=>S.docs[k]!==2).length+' documentos'}</button></div>`},
+
+sign:()=>sigView('Firma de autorizaciones','Paso 3 de 4 · en este mismo celular',[['Autorización de consulta Equifax',1],['Solicitud de crédito',1],['Aviso de privacidad y contacto por WhatsApp',1],['Contrato con reserva de dominio',0],['Tabla de pagos quincenales',0],['Pagaré · se firma en papel',-1]],'Firmar 3 documentos y enviar','sendapp','docs',3),
+
+contract:()=>sigView('Firma del contrato','Crédito aprobado · '+S.cur.id,[['Autorización de consulta Equifax',2],['Solicitud de crédito',2],['Contrato con reserva de dominio',1],['Tabla de pagos quincenales',1],['Pagaré · se firma en papel',-1]],'Firmar contrato y tabla','signcontract','status',4),
+
+status:()=>{const a=S.cur,c=a.plan?cuota(a.amt,PLANS[a.plan-1][1],a.meses):0;return `${head('Solicitud '+a.id,a.name+' · '+a.moto,'home',0)}
+<div class="body">
+${a.status==='analisis'?`<section class="card" style="display:flex;flex-direction:column;gap:10px;border-color:#B9CDEA"><span class="tag t-b" style="align-self:flex-start">En análisis</span><b style="font:600 22px/1.2 'Space Grotesk'">El motor está revisando la solicitud</b><span style="font-size:14px;color:var(--soft)">Consulta Equifax y aplica la política. Respuesta en máximo 3–4 horas; te avisamos aquí y al cliente por WhatsApp.</span><button class="btn" style="flex:none" data-act="decide">Simular respuesta del motor</button><span class="note">Botón solo del prototipo.</span></section>`:''}
+${a.plan&&a.status!=='analisis'?`<section style="background:var(--g);color:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#CDEBE1">${a.status==='aprobada'?'Aprobada · firma el contrato':'Aprobada'}</span><span style="font:700 28px/1.1 'Space Grotesk'">Plan ${a.plan} · ${$(c)} quincenal</span><span style="font-size:13px;color:#CDEBE1">${a.meses*2} cuotas · ${$0(a.amt)} financiados</span></section>`:''}
+${a.status==='rechazada'?`<section class="card"><span class="tag t-n">No aprobada</span><p style="margin:8px 0 0;font-size:14px;color:var(--soft)">No cumple un requisito mínimo de la política. El cliente fue notificado por WhatsApp.</p></section>`:''}
+${a.wa?`<section class="card" style="display:flex;flex-direction:column;gap:8px"><b style="font-size:14px">Aviso enviado al cliente por WhatsApp</b><div class="wa">${esc(a.wa)}</div></section>`:''}
+${a.status==='aprobada'?`<button class="btn" style="flex:none" data-act="tocontract">Firmar contrato en este celular</button>`:''}
+${a.status==='pagare'?`<section class="card" style="border:1.5px solid #E6A69E;display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between"><b style="font-size:16px">Pagaré · firma en papel</b><span class="tag t-r">Acción del dealer</span></div><span class="note">Enviado a ventas@motoexpress.sv${a.sentAt?' a las '+a.sentAt:''}</span>
+${['Imprímelo desde el correo','El cliente lo firma a mano','Escanéalo y súbelo aquí'].map((t,i)=>`<div class="row" style="font-size:14px"><span style="width:24px;height:24px;border-radius:50%;background:var(--rds);color:var(--rd);font-weight:700;font-size:12px;display:grid;place-items:center;flex:none">${i+1}</span>${t}</div>`).join('')}
+<label class="btn red fileb" style="flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Subir pagaré escaneado<input type="file" id="pagare" accept="image/*,application/pdf" aria-label="Subir pagaré escaneado"></label>
+<button class="btn ghost" style="flex:none;height:44px" data-act="fakescan">Simular escaneo (prototipo)</button>
+<span class="note">El original va a AVANZA. El pago al dealer se libera con el expediente completo.</span></section>`:''}
+${a.status==='completo'?`<section class="card" style="background:var(--gs);border-color:#BFE3D5;display:flex;flex-direction:column;gap:6px"><b style="color:var(--gd)">Expediente completo</b><span style="font-size:14px;color:var(--gd)">El pago a Moto Express entra en el próximo corte quincenal (15 de diciembre). Entrega la moto.</span></section>`:''}
+<section class="card"><b style="font-size:14px">Historial</b>${a.log.map(([t,h])=>`<div class="tl"><span class="d" style="background:var(--g)"></span>${esc(t)}<span class="tm">${esc(h)}</span></div>`).join('')}</section>
+</div>`}
+};
+function sigView(title,sub,items,cta,act,back,step){return `${head(title,sub,back,step)}
+<div class="body">
+<section class="card" style="padding:4px 14px">${items.map(([t,s])=>`<div class="it" style="${s===0?'color:var(--mute)':s===-1?'color:var(--rd)':''}"><span class="ck" style="${s===2?'background:var(--g)':s===1?'background:'+(S.sig?'var(--g)':'#fff')+';border:1.5px solid var(--g)':s===-1?'border:1.5px dashed var(--rd)':'border:1.5px solid #B9C2BC'}">${s===2||(s===1&&S.sig)?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</span>${esc(t)}${s===0?'<span class="note" style="margin-left:auto">al aprobarse</span>':''}${s===2?'<span class="note" style="margin-left:auto">firmado</span>':''}</div>`).join('')}</section>
+<section class="card" style="display:flex;flex-direction:column;gap:8px">
+<div class="row" style="justify-content:space-between"><b style="font-size:15px">Firma del cliente</b><button class="btn ghost" style="height:38px;font-size:14px;padding:0 12px" data-act="clearsig">Borrar</button></div>
+<canvas class="pad" id="pad" aria-label="Área de firma: el cliente firma con el dedo"></canvas>
+<span class="note">${esc(S.client.name||'Cliente')} · ${esc(S.client.dui||'DUI')} · firma con el dedo</span>
+</section></div>
+<div class="foot"><button class="btn" data-act="${act}" ${S.sig?'':'disabled'}>${cta}</button></div>`}
+
+function render(){app.innerHTML=V[S.view]();window.scrollTo(0,0);after()}
+function rerender(){const y=window.scrollY;app.innerHTML=V[S.view]();window.scrollTo(0,y);after()}
+function after(){
+ const f=document.getElementById('login');if(f)f.onsubmit=e=>{e.preventDefault();S.user=document.getElementById('u').value;S.view='home';render()};
+ const m=document.getElementById('moto');if(m)m.onchange=()=>{S.q.moto=+m.value;S.q.prima=Math.round(MOTOS[S.q.moto][1]*.18/10)*10;rerender()};
+ const p=document.getElementById('prima');if(p)p.onchange=()=>{S.q.prima=Math.max(0,+p.value||0);rerender()};
+ [['c-name','name'],['c-dui','dui'],['c-tel','tel'],['c-inc','income']].forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.oninput=()=>{S.client[k]=el.value;if(k==='tel'){const b=document.querySelector('[data-act="todocsign"]');const all=DOCS.every(([d])=>S.docs[d]===2);if(b){b.disabled=!(all&&el.value);b.textContent=all?(el.value?'Continuar a firma':'Falta el WhatsApp'):b.textContent}}}});
+ const fi=document.getElementById('pagare');if(fi)fi.onchange=()=>{if(fi.files[0])scanned(fi.files[0].name)};
+ const c=document.getElementById('pad');if(c)pad(c);
+}
+function pad(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);x.lineWidth=2.4;x.lineCap='round';x.strokeStyle='#15201B';x.beginPath();x.moveTo(24,r.height-30);x.lineTo(r.width-24,r.height-30);x.save();x.strokeStyle='#CBD3CE';x.lineWidth=1;x.stroke();x.restore();
+ let on=false;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);const[a,b]=pt(e);x.beginPath();x.moveTo(a,b)};
+ c.onpointermove=e=>{if(!on)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke();if(!S.sig){S.sig=true;const btn=document.querySelector('.foot .btn');if(btn)btn.disabled=false;document.querySelectorAll('.ck[style*="border:1.5px solid var(--g)"]').forEach(k=>{k.style.background='var(--g)';k.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'})}};
+ c.onpointerup=c.onpointercancel=()=>{on=false};}
+function scanned(name){const a=S.cur;a.status='completo';a.log.push(['Pagaré escaneado recibido'+(name?' · '+name:''),now()]);toast('Pagaré recibido. Expediente completo.');render()}
+const ACT={
+ go:a=>{S.view=a;S.sig=false;render()},
+ logout:()=>{S.view='login';render()},
+ newq:()=>{S.q={moto:0,prima:450,plazo:24};S.docs={};S.client={name:'',dui:'',tel:'',income:''};S.view='quote';render()},
+ plazo:a=>{S.q.plazo=+a;rerender()},
+ share:()=>toast('Cotización lista para enviar por WhatsApp al cliente'),
+ start:()=>{S.view='docs';render()},
+ snap:k=>{S.docs[k]=1;rerender();setTimeout(()=>{S.docs[k]=2;if(k==='dui1'){S.client.name='María José Hernández López';S.client.dui='04812763-5'}if(k==='ing')S.client.income='$640.00';if(k==='dom'&&!S.client.tel)S.client.tel='7845-1290';if(S.view==='docs')rerender()},1300)},
+ todocsign:()=>{S.sig=false;S.view='sign';render()},
+ clearsig:()=>{S.sig=false;rerender()},
+ sendapp:()=>{const q=quote();const id='AV-0'+(419+S.apps.filter(a=>a.id>'AV-0418').length);S.cur={id,name:S.client.name||'Cliente nuevo',moto:q.m[0],amt:q.fin,plan:2,meses:S.q.plazo,status:'analisis',log:[['Solicitud y documentos enviados',now()],['Autorizaciones firmadas en el celular',now()]]};S.apps.unshift(S.cur);S.sig=false;S.view='status';render();toast('Solicitud enviada al motor de decisión')},
+ decide:()=>{const a=S.cur,c=cuota(a.amt,PLANS[a.plan-1][1],a.meses);a.status='aprobada';a.log.push(['Equifax consultado',now()],['Aprobada por el motor · Plan '+a.plan,now()]);a.wa=`Hola ${a.name.split(' ')[0]}, ¡tu crédito AVANZA fue aprobado! Moto ${a.moto}, cuota quincenal de ${$(c)} por ${a.meses*2} cuotas. Tu vendedor te ayudará a firmar el contrato.`;render();toast('Aprobada. Aviso enviado por WhatsApp.')},
+ tocontract:()=>{S.sig=false;S.view='contract';render()},
+ signcontract:()=>{const a=S.cur;a.status='pagare';a.sentAt=now();a.log.push(['Contrato y tabla firmados en el celular',now()],['Pagaré enviado al correo del dealer',now()]);S.sig=false;S.view='status';render();toast('Pagaré enviado a ventas@motoexpress.sv')},
+ fakescan:()=>scanned('pagare_escaneado.pdf'),
+ open:id=>{S.cur=S.apps.find(a=>a.id===id);S.view='status';render()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;e.preventDefault();ACT[b.dataset.act]&&ACT[b.dataset.act](b.dataset.arg)});
+render();
+}
+</script>
+</body>
+</html>
